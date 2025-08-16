@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a001a">
+  <title>DinRou — Ecos do Silêncio</title>
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0b0e; /* deep black */
+      --paper:#0f0b12; /* slightly lighter for surfaces */
+      --accent:#7b39ff; /* vivid purple */
+      --accent-2:#a776ff; /* lighter purple */
+      --muted:#bdb6c9;
+      --glass: rgba(255,255,255,0.03);
+      --card-shadow: 0 8px 30px rgba(11,8,18,0.7);
+      --radius:16px;
+      --max-width:1100px;
+    }
+
+    /* Reset */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:
+        radial-gradient(1200px 600px at 10% 10%, rgba(123,57,255,0.08), transparent 6%),
+        radial-gradient(900px 400px at 90% 85%, rgba(167,118,255,0.04), transparent 6%),
+        var(--bg);
+      color:var(--muted);
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.6;
+      -webkit-font-feature-settings: "ss01" on;
+      padding-bottom:4rem;
+    }
+
+    /* subtle noise overlay (data-uri tiny SVG) */
+    body::after{
+      content:"";
+      position:fixed; inset:0; pointer-events:none; z-index:0;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><filter id="n"><feTurbulence baseFrequency="0.8" numOctaves="1" stitchTiles="stitch"/></filter><rect width="200" height="200" filter="url(%23n)" opacity="0.02"/></svg>');
+    }
+
+    a{color:var(--accent-2)}
+
+    /* Skip link for accessibility */
+    .skip-link{position:absolute;left:-999px;top:auto;width:1px;height:1px;overflow:hidden}
+    .skip-link:focus{left:1rem;top:1rem;width:auto;height:auto;padding:.5rem .75rem;background:var(--accent);color:#fff;border-radius:8px;z-index:1000}
+
+    header{
+      position:sticky; top:0; z-index:50;
+      background:linear-gradient(180deg, rgba(11,6,17,0.65), rgba(11,6,17,0.3));
+      backdrop-filter: blur(6px);
+      border-bottom:1px solid rgba(255,255,255,0.03);
+      padding:1.1rem 1rem;
+      display:flex;align-items:center;gap:1rem; justify-content:center; flex-direction:column;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.6);
+    }
+
+    .header-inner{max-width:var(--max-width);width:100%;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+
+    .brand{display:flex;align-items:center;gap:.75rem}
+    .logo{
+      width:56px;height:56px;border-radius:12px;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      color:white;font-weight:700;font-family:Playfair Display, serif;font-size:20px;box-shadow:0 6px 20px rgba(123,57,255,0.18);
+    }
+    .title h1{font-family:Playfair Display, serif;color:white;margin:0;font-size:1.05rem}
+    .subtitle{font-size:.78rem;color:var(--muted);margin-top:.1rem}
+
+    nav{display:flex;gap:.5rem;align-items:center}
+    .nav-links{display:flex;gap:.5rem;align-items:center}
+    .nav-links a{
+      display:inline-block;padding:.45rem .65rem;border-radius:10px;text-decoration:none;font-weight:600;color:var(--accent-2);
+      background:transparent;border:1px solid rgba(167,118,255,0.06);backdrop-filter:blur(4px);
+    }
+    .nav-links a:hover, .nav-links a:focus{transform:translateY(-2px);box-shadow:0 8px 24px rgba(123,57,255,0.08);background:linear-gradient(180deg, rgba(167,118,255,0.06), rgba(123,57,255,0.03));color:#fff}
+
+    .hero{max-width:var(--max-width);margin:1.25rem auto;padding:1.25rem;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));box-shadow:var(--card-shadow);display:grid;grid-template-columns:1fr 340px;gap:1rem;align-items:start}
+
+    .hero-left h2{font-family:Playfair Display, serif;color:var(--accent-2);margin:0 0 .35rem;font-size:1.35rem}
+    .hero-left p{color:var(--muted);margin:0 0 .75rem}
+
+    .cta{display:flex;gap:.5rem;flex-wrap:wrap}
+    .btn{padding:.6rem .9rem;border-radius:10px;border:none;background:var(--accent);color:white;font-weight:600;cursor:pointer;box-shadow:0 8px 30px rgba(123,57,255,0.16)}
+    .btn.ghost{background:transparent;border:1px solid rgba(167,118,255,0.09);color:var(--accent-2)}
+
+    .hero-right{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));padding:1rem;border-radius:12px;border:1px solid rgba(255,255,255,0.02)}
+    .invitation{font-size:.95rem;color:#fff;margin-bottom:.35rem}
+    .envelope{display:flex;align-items:center;gap:.6rem}
+    .envelope .badge{background:linear-gradient(180deg,var(--accent-2),var(--accent));padding:.5rem .6rem;border-radius:10px;color:#fff;font-weight:700}
+
+    main{max-width:var(--max-width);margin:1.5rem auto;padding:0 1rem;z-index:10}
+    .grid{display:grid;grid-template-columns: 1fr 320px;gap:1.25rem}
+
+    article{background:var(--paper);padding:1.25rem;border-radius:12px;box-shadow:var(--card-shadow);border-left:6px solid rgba(123,57,255,0.12);overflow:hidden}
+    article h2{font-family:Playfair Display, serif;color:var(--accent);margin-bottom:.6rem}
+    article p{color:var(--muted);margin:0 0 .9rem;font-size:1rem}
+    article em{background:linear-gradient(90deg, rgba(123,57,255,0.06), rgba(167,118,255,0.03));padding:.08rem .35rem;border-radius:6px}
+
+    /* timeline / TOC column */
+    aside{position:relative}
+    .toc{position:sticky;top:96px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);padding:1rem;border-radius:12px;border:1px solid rgba(255,255,255,0.02);box-shadow:var(--card-shadow)}
+    .toc h3{margin:0 0 .5rem;color:var(--accent-2);font-family:Playfair Display, serif}
+    .toc a{display:block;padding:.4rem .5rem;border-radius:8px;color:var(--muted);text-decoration:none;margin-bottom:.25rem}
+    .toc a:hover{color:var(--accent-2);background:rgba(123,57,255,0.03)}
+
+    footer{max-width:var(--max-width);margin:2.25rem auto 3rem;padding:1rem;border-radius:12px;background:transparent;color:var(--muted);text-align:center}
+
+    /* small screens */
+    @media (max-width:880px){
+      .grid{grid-template-columns:1fr}
+      .hero{grid-template-columns:1fr}
+      .hero-right{order:2}
+      aside{display:none}
+      header{padding:.8rem}
+      .nav-links{display:none}
+    }
+
+    /* article reveal animation */
+    .reveal{opacity:0;transform:translateY(14px);transition:all .9s cubic-bezier(.2,.9,.3,1)}
+    .reveal.visible{opacity:1;transform:none}
+
+    /* first letter style for immersion */
+    article p::first-letter{font-size:2.2rem;font-family:Playfair Display, serif;color:var(--accent);float:left;line-height:0.8;margin-right:.5rem}
+
+    /* focus outlines for keyboard users */
+    a:focus, button:focus{outline:3px solid rgba(123,57,255,0.18);outline-offset:3px}
+
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Pular para o conteúdo</a>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">DR</div>
+        <div class="title">
+          <h1>DinRou — Ecos do Silêncio</h1>
+          <div class="subtitle">Uma imersão na história de um menino que escuta a alma dos objetos</div>
+        </div>
+      </div>
+
+      <nav aria-label="Navegação principal" class="nav-links">
+        <a href="#origem">Origem</a>
+        <a href="#eco">Primeiro Eco</a>
+        <a href="#silencio">Silêncio</a>
+        <a href="#melodia">Melodia</a>
+        <a href="#rejeicao">Rejeição</a>
+        <a href="#envelope">Envelope</a>
+        <a class="btn ghost" href="/circo" aria-label="Visitar o Circo de Copas">Circo de Copas</a>
+      </nav>
+    </div>
+
+    <div style="width:100%;max-width:var(--max-width);padding:0 1rem;margin-top:1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem">
+      <div class="hero" style="width:100%;">
+        <div class="hero-left">
+          <h2>🌊 Uma narrativa sensorial — GinRou</h2>
+          <p>Versão remasterizada do diário e lore de GinRou, reorganizada para leitura imersiva, melhor contraste e navegação mais fluida — com foco em legibilidade e atmosfera.</p>
+          <div class="cta">
+            <button class="btn" id="play-sample">Ouvir trecho (sintético)</button>
+            <a class="btn ghost" href="#envelope">Ler convite</a>
+          </div>
+        </div>
+        <aside class="hero-right" aria-hidden="false">
+          <div class="invitation">Convite recebido: <strong style="color:var(--accent-2)">Circo de Copas</strong></div>
+          <div class="envelope"><div class="badge">✉️</div><div style="font-size:.95rem;color:var(--muted)">Envelope perolado — escolha confirmada</div></div>
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="grid">
+      <section aria-label="Conteúdo principal">
+
+        <article id="origem" class="reveal">
+          <h2>🌊 Takamatsu, Japão — 2005</h2>
+          <p>No litoral do Mar Interior de Seto, onde o vento carrega o sal da brisa e o sussurro dos pinheiros ecoa nas pedras antigas, nasceu GinRou num amanhecer de névoa prateada. O sol, ainda tímido, tocou seu cabelo dourado com um fio de luz tão puro que os monges, reunidos no pátio de pedra, interromperam suas preces para testemunhar o raro fenômeno. Diziam que aqueles fios eram bênçãos refletidas da deusa Benzaiten, mas ninguém ousava chamá-lo de milagre: havia algo de humano demais naquele choro suave, impedindo qualquer divinização apressada.</p>
+
+          <p>Akiko, sua mãe, sentiu o calor do menino contra seu peito antes de enxergar seus olhos — eram do tom exato da areia molhada pelas marés. Ela o envolveu num manto de linho branco, trançado com motivos de carpas e flores de lótus, e sorriu com uma ternura quase melancólica, como se conhecesse segredos que jamais poderia revelar. Já Ryou, seu pai, mantinha-se ereto e distante, o rosto fechado como um portão de madeira antiga. Cada detalhe daquele bebê luminoso parecia ecoar contra sua própria sombra, fazendo-o recuar um passo por medo de ser consumido por aquela claridade.</p>
+
+          <p>Dentro do templo, o ar era carregado pelo sussurro do incenso, que se aninhava em colunas de pedra talhadas pelos antepassados. Relíquias — cestinhos de bambu, leques esmaltados, pequenos sinos de bronze — ocupavam uma sala lateral, guardadas sob véus de linho e oração contínua. Era ali, entre aqueles objetos silentes, que GinRou encontrava sua verdadeira companhia. Enquanto os outros aprendizes se alinhavam no salão principal para entoar cânticos, ele escapava pelos corredores estreitos e enchia os pulmões do aroma antigo dos artefatos, absorvendo algo como o eco de suas próprias emoções.</p>
+        </article>
+
+        <article id="eco" class="reveal">
+          <h2>🌀 Primeiro eco: A boneca esquecida</h2>
+          <p>Num dia cinzento, a chuva fina batia contra as janelas de vidro embaçado enquanto GinRou, com apenas seis anos, se aventurava por entre as sombras silenciosas da sala das relíquias. Ao encostar os dedos trêmulos na superfície fria e lascada de uma boneca de porcelana, percebeu que os cacos formavam um mapa de memórias presas. Então, veio a voz: “Ele disse que voltava... eu ainda o espero.” O timbre era tênue como o sussurro de um véu se rasgando, e trouxe consigo uma melancolia tão profunda que o levou aos joelhos, os olhos marejados não de medo, mas de compaixão pelas dores alheias.</p>
+
+          <p>Nos dias que se seguiram, cada objeto se tornou para ele um fragmento de alma aprisionada. Um leque de seda, agora despedaçado, emitiu um grito estrangulado ao deslizar pelos seus dedos, como se recordasse uma dança interrompida. Um sino antigo, pendurado num canto empoeirado, cantou um lamento quase imperceptível, uma melodia que flutuou no ar e deixou um rastro de saudade. Era ali, entre estalos e sussurros, que GinRou compreendeu o alcance daquilo que chamaria de “resonância emocional”: não meros ecos do passado, mas pulsares vivos de sentimentos retidos, clamando para serem ouvidos.</p>
+        </article>
+
+        <article id="silencio" class="reveal">
+          <h2>🥀 Silêncio imposto</h2>
+          <p>Quando finalmente contou à mãe sobre os sussurros dos objetos, Akiko olhou nos olhos dele e murmurou com um tremor na voz: “Nem todos estão prontos para escutar o passado.” Ela colocou a mão delicada sobre a dele, desencorajando-o a retornar à sala das relíquias, mas o coração de GinRou ardia de curiosidade. Na manhã seguinte, ele esgueirou-se pelos corredores do templo enquanto o sol ainda se espremia pelas frestas das portas de madeira e, em silêncio, voltou a tocar os leques e as estátuas milenares, como quem busca um segredo oculto no frio da pedra.</p>
+
+          <p>Na escola, a rotina se tornou um desafio insuportável. O riso alto dos colegas ressoava como trovões em sua mente sensível, os passos apressados pelos corredores soavam como marteladas no peito. Durante uma visita escolar ao museu local, um punhal cerimonial com lâmina cravejada de símbolos ancestrais chamou-o como um ímã. Assim que seus dedos roçaram o metal gelado, sentiu um formigamento crescente e caiu em um desmaio profundo, murmurando nomes e cânticos que nem sabia que conhecia.</p>
+        </article>
+
+        <article id="melodia" class="reveal">
+          <h2>🎵 A melodia fantasma</h2>
+          <p>Na noite em que completou onze anos, GinRou ganhou de Akiko uma caixa musical de ébano, cravejada de arabescos dourados, tão bem lacrada que parecia guardar um segredo ancestral. Ele a colocou no criado-mudo, fitando as delicadas dobradiças que reluziam sob a luz bruxuleante de uma lâmpada de óleo, imaginando que caminho levaria aquele mistério. Foi apenas semanas depois, quando a caixa deslizou de repente do móvel e se partiu em estilhaços, que o disco interno começou a girar por conta própria — mas não era uma canção que brotava dos sulcos. Era um turbilhão de emoções puras: primeiro o pânico, um frio cortante que martelava o coração como gota obstinada latejando no vazio; depois a paixão, chama viva que fazia o sangue arder e esquivar-se de um sorriso impossível; e, por fim, a saudade, um eco arrastado de vozes invisíveis que apertava o peito num lamento doce-amargo.</p>
+        </article>
+
+        <article id="rejeicao" class="reveal">
+          <h2>🎎 O templo e a rejeição final</h2>
+          <p>Naquele dia, o sol ainda mal tocava os telhados do templo quando GinRou se aproximou do pátio para participar da cerimônia de purificação — seu coração pulsava com expectativa e medo em igual medida. Vestido com o kimono branco que Akiko escolhera, ele carregava no colo uma tigela de água sagrada, pronto para juntar-se aos demais aprendizes. Mas, antes mesmo de chegar ao centro do círculo, Ryou ergueu a voz diante dos visitantes e sibilou: “A luz que não respeita o silêncio não pode rezar.” O tom era firme, cortante como lâmina de espada, e paralisou GinRou. As cabeças se voltaram, os sinos tibetanos cessaram e, num instante, o menino sentiu-se expulso de um mundo que jamais havia compreendido por completo.</p>
+        </article>
+
+        <article id="envelope" class="reveal">
+          <h2>📦 O envelope inesperado</h2>
+          <p>Aos 20 anos, GinRou voltou ao antiquário de sempre numa tarde de luz morna, quando a cidade parecia respirar em cores outonais. Percorrendo corredores apertados e cheios de objetos antigos, ele notou, num canto esquecido, uma caixa de veludo escuro que jamais vira ali antes. Ao erguer a tampa com cuidado, deparou-se com um envelope cintilante, recortado em papel perolado e salpicado por partículas que reluziam como estrelas distantes. Preso ao interior, um pequeno disco espelhado girava preguiçosamente, exalando um calor quase vivo que lembrava o pulso do seu próprio coração.</p>
+
+          <p>As letras douradas sobre o envelope formavam uma mensagem curta e enigmática: “O Circo Copas chegou à cidade… Você foi escolhido.” A caligrafia tremia como se cada traço tivesse sido escrito num instante de urgência e mistério. GinRou ergueu o objeto diante dos olhos, admirando o reflexo distorcido de seu próprio rosto no disco — ali estava o menino que, por tanto tempo, ouvira vozes silenciadas e sentira ecos perdidos. Pela primeira vez em semanas, a rigidez em seus ombros cedeu: um sorriso suave deslizou pelos lábios, aquecendo-lhe o peito como um ensaio de alegria.</p>
+        </article>
+
+      </section>
+
+      <aside>
+        <div class="toc reveal" aria-hidden="false">
+          <h3>Índice</h3>
+          <nav aria-label="Índice de seções">
+            <a href="#origem">🌊 Takamatsu, 2005</a>
+            <a href="#eco">🌀 Primeiro Eco</a>
+            <a href="#silencio">🥀 Silêncio</a>
+            <a href="#melodia">🎵 Melodia</a>
+            <a href="#rejeicao">🎎 Rejeição</a>
+            <a href="#envelope">📦 Envelope</a>
+          </nav>
+          <hr style="border:none;border-top:1px solid rgba(255,255,255,0.02);margin:.6rem 0">
+          <div style="font-size:.9rem;color:var(--muted)">Dica: role as seções — as entradas aparecem suavemente enquanto você navega.</div>
+        </div>
+      </aside>
+
+    </div>
+
+    <footer>
+      <div style="opacity:.9">© 2025 | Lore de DinRou — criado por João</div>
+    </footer>
+  </main>
+
+  <script>
+    // Smooth reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver(entries=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting) e.target.classList.add('visible');
+      });
+    },{threshold:0.08});
+    reveals.forEach(r=>io.observe(r));
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', e=>{
+        const href = a.getAttribute('href');
+        if(href.startsWith('#')){
+          e.preventDefault();
+          const el = document.querySelector(href);
+          if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+        }
+      });
+    });
+
+    // small faux-audio feedback (synth) — optional: demonstrates "realismo" without external files
+    document.getElementById('play-sample').addEventListener('click', ()=>{
+      try{
+        const ctx = new (window.AudioContext||window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type='sine'; o.frequency.value=220; g.gain.value=0.0001;
+        o.connect(g); g.connect(ctx.destination);
+        o.start();
+        // gentle swell
+        g.gain.exponentialRampToValueAtTime(0.02, ctx.currentTime + 0.35);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 2.2);
+        o.stop(ctx.currentTime + 2.3);
+      }catch(e){console.warn('Audio não disponível', e)}
+    });
+  </script>
+</body>
+</html>
